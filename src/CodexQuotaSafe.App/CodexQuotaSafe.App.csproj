@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>CodexQuotaSafe</AssemblyName>
+    <RootNamespace>CodexQuotaSafe.App</RootNamespace>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CodexQuotaSafe.Core\CodexQuotaSafe.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\AppIcon.ico" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CodexCliPath)' != ''">
+    <None Include="$(CodexCliPath)"
+          Link="codex-cli.exe"
+          TargetPath="codex-cli.exe"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\SECURITY.md" Link="SECURITY.md" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\NOTICE.md" Link="NOTICE.md" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\CODEX-CLI-LICENSE.txt" Link="CODEX-CLI-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\CODEX-CLI-NOTICE.txt" Link="CODEX-CLI-NOTICE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\DOTNET-LICENSE.txt" Link="DOTNET-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\DOTNET-RUNTIME-LICENSE.txt" Link="DOTNET-RUNTIME-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\DOTNET-WINDOWS-LICENSE.txt" Link="DOTNET-WINDOWS-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\DOTNET-THIRD-PARTY-NOTICES.txt" Link="DOTNET-THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\DOTNET-WINDOWS-THIRD-PARTY-NOTICES.txt" Link="DOTNET-WINDOWS-THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="ValidateCodexCliPathWhenProvided"
+          BeforeTargets="PrepareForBuild"
+          Condition="'$(CodexCliPath)' != ''">
+    <Error Condition="!Exists('$(CodexCliPath)')"
+           Text="CodexCliPath does not point to an existing file: '$(CodexCliPath)'." />
+  </Target>
+  <Target Name="RequireCodexCliForPublish"
+          BeforeTargets="PrepareForPublish">
+    <Error Condition="'$(CodexCliPath)' == ''"
+           Text="Codex CLI is required for a complete publish. Set CodexCliPath to the official codex-cli.exe." />
+    <Error Condition="'$(CodexCliPath)' != '' and !Exists('$(CodexCliPath)')"
+           Text="CodexCliPath does not point to an existing file: '$(CodexCliPath)'." />
+  </Target>
+</Project>
