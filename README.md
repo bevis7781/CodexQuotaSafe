@@ -4,6 +4,16 @@ CodexQuotaSafe 是一款 Windows 桌面的 Codex 额度查看工具。它以常�
 
 本项目是独立的社区派生项目，不是 OpenAI 官方产品，也不是 WindexBar 的官方版本；OpenAI 与 WindexBar 作者均不为本项目背书或负责。
 
+## 截图
+
+### 完整模式
+
+![CodexQuotaSafe full mode](docs/images/codexquotasafe-full.png)
+
+### Mini 模式
+
+![CodexQuotaSafe mini mode](docs/images/codexquotasafe-mini.png)
+
 ## 功能
 
 - 显示短周期额度、周周期额度、Credits 与 reset credits 状态；
