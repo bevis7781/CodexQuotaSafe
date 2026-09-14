@@ -13,4 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CodexQuotaSafe.Core\CodexQuotaSafe.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\CodexQuotaSafe.App\Presentation\QuotaPresentationState.cs" Link="Presentation\QuotaPresentationState.cs" />
+  </ItemGroup>
 </Project>

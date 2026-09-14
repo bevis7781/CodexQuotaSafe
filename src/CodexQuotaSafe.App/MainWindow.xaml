@@ -12,39 +12,34 @@
         WindowStyle="SingleBorderWindow"
         ShowInTaskbar="True"
         Topmost="True"
-        Background="#17171B"
-        Foreground="#F2F0F7">
+        Background="{DynamicResource Brush.Window.Background}"
+        Foreground="{DynamicResource Brush.Text.Primary}">
     <Window.TaskbarItemInfo>
         <TaskbarItemInfo ProgressState="None" ProgressValue="0" />
     </Window.TaskbarItemInfo>
 
     <Window.Resources>
-        <Style TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI" />
-        </Style>
-        <Style TargetType="ProgressBar">
-            <Setter Property="Height" Value="8" />
-            <Setter Property="Maximum" Value="100" />
-            <Setter Property="Foreground" Value="#8D78D6" />
-            <Setter Property="Background" Value="#332C3D" />
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Padding" Value="14,7" />
-            <Setter Property="Margin" Value="6,0,0,0" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/ThemeResources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI" />
+            </Style>
+        </ResourceDictionary>
     </Window.Resources>
 
-    <Grid>
+    <Grid Background="{DynamicResource Brush.Window.Background}">
+        <!-- Full Mode Panel -->
         <Border x:Name="FullPanel"
                 Margin="12"
-                Padding="16"
-                CornerRadius="14"
-                Background="#211E27"
-                BorderBrush="#67577F"
+                Padding="16,14"
+                CornerRadius="12"
+                Background="{StaticResource Brush.Card.Background}"
+                BorderBrush="{StaticResource Brush.Card.Border}"
                 BorderThickness="1">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -53,107 +48,219 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
+                <!-- Header: Product Title and Plan -->
                 <Grid Grid.Row="0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="Codex 额度" FontSize="21" FontWeight="SemiBold" />
-                        <TextBlock Text="桌面常驻 · 每 5 分钟刷新" Foreground="#B9A7E8" FontSize="12" Margin="0,3,0,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Codex 额度" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text.Primary}" />
+                        <TextBlock Text="桌面常驻 · 每 5 分钟自动刷新" Foreground="{StaticResource Brush.Text.Muted}" FontSize="11" Margin="0,2,0,0" />
                     </StackPanel>
-                    <TextBlock x:Name="PlanText" Grid.Column="1" VerticalAlignment="Center" Foreground="#CBC5D5" />
+                    <Border x:Name="PlanBadge"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed"
+                            Background="{StaticResource Brush.Accent.PurpleSubtle}"
+                            BorderBrush="{StaticResource Brush.Accent.PurpleBorder}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="8,3">
+                        <TextBlock x:Name="PlanText"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource Brush.Accent.Purple}"
+                                   MaxWidth="150"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                    </Border>
                 </Grid>
 
-                <StackPanel Grid.Row="1" Margin="0,20,0,0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="短周期" FontWeight="SemiBold" />
-                        <TextBlock x:Name="CurrentPercentText" Grid.Column="1" FontWeight="SemiBold" />
-                    </Grid>
-                    <ProgressBar x:Name="CurrentProgress" Margin="0,7,0,0" />
-                    <TextBlock x:Name="CurrentDetailText" Foreground="#C9C4D2" FontSize="12" Margin="0,5,0,0" />
+                <!-- Core Quotas: Short and Weekly Windows -->
+                <StackPanel Grid.Row="1" Margin="0,12,0,0">
+                    <!-- Current Window (Short Cycle) Card -->
+                    <Border Background="{StaticResource Brush.SubCard.Background}"
+                            BorderBrush="{StaticResource Brush.SubCard.Border}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,9"
+                            Margin="0,0,0,8">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="短周期" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource Brush.Text.Primary}" />
+                                    <TextBlock x:Name="CurrentStatusText"
+                                               FontSize="11"
+                                               Margin="8,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="CurrentPercentText"
+                                           Grid.Column="1"
+                                           FontWeight="Bold"
+                                           FontSize="15"
+                                           Typography.NumeralAlignment="Tabular"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                            <ProgressBar x:Name="CurrentProgress"
+                                         Style="{StaticResource Style.ProgressBar.Smooth}"
+                                         Margin="0,7,0,0" />
+                            <TextBlock x:Name="CurrentDetailText"
+                                       Foreground="{StaticResource Brush.Text.Helper}"
+                                       FontSize="11"
+                                       Margin="0,5,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Weekly Window Card -->
+                    <Border Background="{StaticResource Brush.SubCard.Background}"
+                            BorderBrush="{StaticResource Brush.SubCard.Border}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,9">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="周周期" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource Brush.Text.Primary}" />
+                                    <TextBlock x:Name="WeeklyStatusText"
+                                               FontSize="11"
+                                               Margin="8,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="WeeklyPercentText"
+                                           Grid.Column="1"
+                                           FontWeight="Bold"
+                                           FontSize="15"
+                                           Typography.NumeralAlignment="Tabular"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                            <ProgressBar x:Name="WeeklyProgress"
+                                         Style="{StaticResource Style.ProgressBar.Smooth}"
+                                         Margin="0,7,0,0" />
+                            <TextBlock x:Name="WeeklyDetailText"
+                                       Foreground="{StaticResource Brush.Text.Helper}"
+                                       FontSize="11"
+                                       Margin="0,5,0,0" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
-                <StackPanel Grid.Row="2" Margin="0,17,0,0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="周周期" FontWeight="SemiBold" />
-                        <TextBlock x:Name="WeeklyPercentText" Grid.Column="1" FontWeight="SemiBold" />
-                    </Grid>
-                    <ProgressBar x:Name="WeeklyProgress" Margin="0,7,0,0" />
-                    <TextBlock x:Name="WeeklyDetailText" Foreground="#C9C4D2" FontSize="12" Margin="0,5,0,0" />
-                </StackPanel>
-
-                <Grid Grid.Row="3" Margin="0,18,0,0">
+                <!-- Auxiliary Data: Credits and Reset Credits -->
+                <Grid Grid.Row="2" Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="Credits" Foreground="#AAA3B5" FontSize="12" />
-                        <TextBlock x:Name="CreditsText" FontWeight="SemiBold" Margin="0,3,0,0" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="重置券" Foreground="#AAA3B5" FontSize="12" />
-                        <TextBlock x:Name="ResetCreditsText" FontWeight="SemiBold" Margin="0,3,0,0" />
-                    </StackPanel>
+                    <Border Background="{StaticResource Brush.SubCard.Background}"
+                            BorderBrush="{StaticResource Brush.SubCard.Border}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            Margin="0,0,4,0">
+                        <StackPanel>
+                            <TextBlock Text="Credits" Foreground="{StaticResource Brush.Text.Muted}" FontSize="11" />
+                            <TextBlock x:Name="CreditsText"
+                                       FontWeight="SemiBold"
+                                       FontSize="14"
+                                       Typography.NumeralAlignment="Tabular"
+                                       Foreground="{StaticResource Brush.Text.Primary}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1"
+                            Background="{StaticResource Brush.SubCard.Background}"
+                            BorderBrush="{StaticResource Brush.SubCard.Border}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            Margin="4,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="重置券" Foreground="{StaticResource Brush.Text.Muted}" FontSize="11" />
+                            <TextBlock x:Name="ResetCreditsText"
+                                       FontWeight="SemiBold"
+                                       FontSize="14"
+                                       Typography.NumeralAlignment="Tabular"
+                                       Foreground="{StaticResource Brush.Text.Primary}"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
 
-                <Grid Grid.Row="4" Height="106" Margin="0,16,0,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <TextBlock x:Name="StatusText" Foreground="#AAA3B5" FontSize="12" />
-                    <TextBox x:Name="ErrorText"
-                             Grid.Row="1"
-                             Margin="0,5,0,0"
-                             Padding="7,5"
-                             IsReadOnly="True"
-                             IsReadOnlyCaretVisible="True"
-                             AcceptsReturn="True"
-                             TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto"
-                             HorizontalScrollBarVisibility="Disabled"
-                             Foreground="#FF7B72"
-                             Background="#18151D"
-                             BorderBrush="#4B3D50"
-                             BorderThickness="1"
-                             FontFamily="Segoe UI, Microsoft YaHei UI"
-                             FontSize="12"
-                             ToolTip="错误信息可选择并按 Ctrl+C 复制" />
-                </Grid>
+                <!-- Status and Error Section -->
+                <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                    <TextBlock x:Name="StatusText"
+                               Foreground="{StaticResource Brush.Text.Muted}"
+                               FontSize="11"
+                               TextTrimming="CharacterEllipsis" />
+                    <!-- Error Box: Collapsed when no error -->
+                    <Border x:Name="ErrorBorder"
+                            Margin="0,6,0,0"
+                            Padding="8,6"
+                            MaxHeight="80"
+                            Visibility="Collapsed"
+                            Background="{StaticResource Brush.Error.Background}"
+                            BorderBrush="{StaticResource Brush.Error.Border}"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                        <TextBox x:Name="ErrorText"
+                                 IsReadOnly="True"
+                                 IsReadOnlyCaretVisible="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Disabled"
+                                 Foreground="{StaticResource Brush.Error.Text}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 FontFamily="Segoe UI, Microsoft YaHei UI"
+                                 FontSize="11"
+                                 ToolTip="错误信息可选择并按 Ctrl+C 复制" />
+                    </Border>
+                </StackPanel>
 
-                <TextBlock Grid.Row="5"
+                <!-- Tip text (Flexible row) -->
+                <TextBlock Grid.Row="4"
                            VerticalAlignment="Bottom"
-                           Text="点 × 或“迷你栏”后停靠在右下角；退出请使用下方按钮。"
-                           Foreground="#85808E"
+                           Text="点 × 或“迷你栏”缩小常驻右下角；退出请点击下方按钮。"
+                           Foreground="{StaticResource Brush.Text.Helper}"
                            FontSize="11"
                            TextWrapping="Wrap"
-                           Margin="0,12,0,12" />
+                           Margin="0,8,0,8" />
 
-                <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="RefreshButton" Content="立即刷新" Click="RefreshButton_Click" />
-                    <Button Content="迷你栏" Click="MiniButton_Click" />
-                    <Button Content="退出" Click="QuitButton_Click" />
+                <!-- Action Buttons -->
+                <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                    <Button x:Name="RefreshButton"
+                            Style="{StaticResource Style.Button.Base}"
+                            Content="立即刷新"
+                            Margin="0,0,8,0"
+                            Click="RefreshButton_Click" />
+                    <Button Content="迷你栏"
+                            Style="{StaticResource Style.Button.Base}"
+                            Margin="0,0,8,0"
+                            Click="MiniButton_Click" />
+                    <Button Content="退出"
+                            Style="{StaticResource Style.Button.Base}"
+                            Click="QuitButton_Click" />
                 </StackPanel>
             </Grid>
         </Border>
 
+        <!-- Mini Mode Panel (230 x 52) -->
         <Border x:Name="MiniPanel"
                 Visibility="Collapsed"
                 Margin="0"
                 Padding="10,6"
                 CornerRadius="8"
-                Background="#211E27"
-                BorderBrush="#67577F"
+                Background="{StaticResource Brush.Card.Background}"
+                BorderBrush="{StaticResource Brush.Card.Border}"
                 BorderThickness="1">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -161,26 +268,47 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Background="Transparent"
-                            Cursor="Hand"
-                            MouseLeftButtonUp="MiniRestoreArea_MouseLeftButtonUp">
-                    <TextBlock Text="Codex 额度" FontSize="12" FontWeight="SemiBold" />
-                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                        <TextBlock x:Name="MiniCurrentText" Foreground="#CDBEFF" FontSize="11" FontWeight="SemiBold" />
-                        <TextBlock Text="  ·  " Foreground="#77717F" FontSize="11" />
-                        <TextBlock x:Name="MiniWeeklyText" Foreground="#C9C4D2" FontSize="11" />
+                <!-- Restore Area: Keyboard and Mouse Accessible -->
+                <Border x:Name="MiniRestoreArea"
+                        Grid.Column="0"
+                        Background="Transparent"
+                        Focusable="True"
+                        FocusVisualStyle="{StaticResource FocusVisualDefault}"
+                        Cursor="Hand"
+                        MouseLeftButtonUp="MiniRestoreArea_MouseLeftButtonUp"
+                        KeyDown="MiniRestoreArea_KeyDown">
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Codex 额度" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text.Primary}" />
+                            <Border x:Name="MiniStaleBadge"
+                                    Visibility="Collapsed"
+                                    Background="{StaticResource Brush.Status.AmberSubtle}"
+                                    BorderBrush="{StaticResource Brush.Status.AmberBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    Padding="4,0"
+                                    Margin="6,0,0,0">
+                                <TextBlock x:Name="MiniStaleBadgeText"
+                                           Text="旧数据"
+                                           FontSize="9"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Brush.Status.Amber}" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                            <TextBlock x:Name="MiniCurrentText" FontSize="11" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
+                            <TextBlock Text="  ·  " Foreground="{StaticResource Brush.Text.Muted}" FontSize="11" />
+                            <TextBlock x:Name="MiniWeeklyText" FontSize="11" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </Border>
 
-                <Button Grid.Column="1"
+                <!-- Refresh Button (Independent Hit Target) -->
+                <Button x:Name="MiniRefreshButton"
+                        Grid.Column="1"
+                        Style="{StaticResource Style.Button.MiniRefresh}"
                         Content="↻"
-                        Width="36"
-                        Height="34"
-                        Padding="0"
                         Margin="8,0,0,0"
-                        FontSize="16"
                         VerticalAlignment="Center"
                         ToolTip="立即刷新"
                         Click="MiniRefreshButton_Click" />

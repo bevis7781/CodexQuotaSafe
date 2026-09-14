@@ -1,0 +1,26 @@
+name: Windows build and tests
+
+on:
+  push:
+    branches: [main, feat/ui-refactor]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Unit tests
+        run: dotnet test tests/CodexQuotaSafe.Core.Tests/CodexQuotaSafe.Core.Tests.csproj -c Release
+      - name: Build production WPF application
+        run: dotnet build src/CodexQuotaSafe.App/CodexQuotaSafe.App.csproj -c Release -r win-x64
+      - name: Compile isolated UI harness (interactive desktop execution is separate)
+        run: dotnet build tests/CodexQuotaSafe.UIValidation/CodexQuotaSafe.UIValidation.csproj -c Release

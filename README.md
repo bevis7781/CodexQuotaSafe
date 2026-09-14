@@ -4,7 +4,15 @@ CodexQuotaSafe 是一款 Windows 桌面的 Codex 额度查看工具。它以常�
 
 本项目是独立的社区派生项目，不是 OpenAI 官方产品，也不是 WindexBar 的官方版本；OpenAI 与 WindexBar 作者均不为本项目背书或负责。
 
+## 下载
+
+新版界面候选版：[v1.1.0-rc.1](https://github.com/bevis7781/CodexQuotaSafe/releases/tag/v1.1.0-rc.1)。下载 Release 中的 `CodexQuotaSafe-v1.1.0-rc.1-win-x64.zip`，完整解压后运行 `CodexQuotaSafe.exe`，不要下载 Source code 作为运行包。
+
+最新稳定版：[v1.0.0](https://github.com/bevis7781/CodexQuotaSafe/releases/tag/v1.0.0)。新版改动与验证边界见 [更新日志](CHANGELOG.md) 和 [验收记录](docs/UI-CLOSEOUT-2026-09-15.md)。
+
 ## 截图
+
+以下为新版界面的隔离 WPF 渲染，使用合成数据展示，不代表真实账户查询结果。
 
 ### 完整模式
 
@@ -68,6 +76,24 @@ dotnet publish .\src\CodexQuotaSafe.App\CodexQuotaSafe.App.csproj `
   -p:PublishTrimmed=false `
   -p:CodexCliPath="C:\path\to\codex-cli.exe"
 ```
+
+### 验证与打包
+
+Windows CI 执行单元测试、应用构建及 UI 验证程序编译；CI 不宣称完成桌面交互验收。在交互式 Windows 桌面上运行隔离控件验证：
+
+```powershell
+dotnet run --project tests/CodexQuotaSafe.UIValidation/CodexQuotaSafe.UIValidation.csproj -c Release
+```
+
+验证输出默认位于 `artifacts/acceptance/screenshots`，可通过 `-- --output-dir <目录>` 指定。验证程序阻断 CLI 进程启动；真实账户查询、系统缩放和正式托盘生命周期需要另外验证。
+
+使用 PowerShell 7 生成带校验文件的完整便携包：
+
+```powershell
+pwsh -NoProfile -File scripts/package.ps1 -CodexCliPath 'C:\path\to\codex.exe'
+```
+
+脚本检查官方 CLI 的固定哈希和签名，在新的 `artifacts/release` 子目录生成 ZIP，并解压核对文件哈希。包中含 .NET 运行库，无需另装 .NET；包体较大主要来自官方 CLI 与桌面运行库。`artifacts`、`bin`、`obj` 不提交到源码仓库。
 
 ## 来源与许可
 
